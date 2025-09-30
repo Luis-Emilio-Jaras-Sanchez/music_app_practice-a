@@ -1,12 +1,14 @@
 export default {
-    AudioController(playlist){
+    AudioController(playlist, audioHTMLElement){
         this._nextSongs = playlist;
         this._actualSong = this._nextSongs.pop();
+        this._controller = audioHTMLElement;
+
     },
     _lastSongs: [],
     _nextSongs: [],
     _actualSong: null,
-    _controller: document.getElementById("media"),
+    _controller: null,
     nextSong() {
         if(this._nextSongs.length !== 0){
             this._lastSongs.push(this._actualSong);
