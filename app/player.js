@@ -1,5 +1,6 @@
-import audioController from "../domain/audioController";
-import createPlaylist from "../utils/playlist";
+import audioController from "../domain/audioController.js";
+import interface_data from "../domain/interface_data.js";
+import createPlaylist from "../utils/playlist.js";
 
 const player = {
     _progress_bar: document.getElementById("progress"),
@@ -7,12 +8,19 @@ const player = {
     _last_btn: document.getElementById("lastest"),
     _forwd_btn: document.getElementById("forward"),
     _audioController: audioController,
+    _interface: interface_data,
     Player(songs){
         this._progress_bar.max = 100;
         this._progress_bar.value = 0;
         const media_controller = document.getElementById("media");
         const playlist = createPlaylist(songs, null);
         this._audioController.AudioController(playlist, media_controller);
+        this._interface.Interface(
+            document.getElementById("song-img"),
+            document.getElementById("title"),
+            document.getElementById("artist")
+        );
+        this._interface.loadSong(this._audioController._actualSong);
     },
     eventListeners(){
         this._audioController._controller.addEventListener('timeupdate', function(){
@@ -25,9 +33,15 @@ const player = {
         });
         this._forwd_btn.addEventListener('click', function(){
             audioController.nextSong();
+            player._interface.loadSong(
+                player._audioController._actualSong
+            )
         });
         this._last_btn.addEventListener('click', function(){
             audioController.prevSong();
+            player._interface.loadSong(
+                player._audioController._actualSong
+            )
         });
         this._play_btn.addEventListener('click', function(event){
             player._audioController.playPause(event.target.classList[0]);

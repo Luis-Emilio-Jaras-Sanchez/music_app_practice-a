@@ -11,7 +11,7 @@ export default function createPlaylist(songs, actual_playlist){
     if(songs.length !== 0){
         let index_song = getRandom(songs.length);
         playlist.push(songs[index_song]);
-        playlist.splice(index_song, 1);
+        songs.splice(index_song, 1);
         return createPlaylist(songs, playlist);
     }
 
