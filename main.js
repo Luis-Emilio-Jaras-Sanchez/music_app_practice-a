@@ -1,11 +1,11 @@
-import createPlaylist from "./utils/playlist.js";
 
 let progress_bar = document.getElementById("progress");
 let media = document.getElementById("media");
 let play_btn = document.getElementById("play");
 const song_img = document.getElementById("song-img");
 const lastest = document.getElementById("lastest");
-const forward = document.getElementById("forward")
+const forward = document.getElementById("forward");
+const volume_slider = document.getElementById("volume");
 
 const songs = [
         {
@@ -30,14 +30,46 @@ const songs = [
 
 const last = [];
 
-const playlist = createPlaylist(songs.length);
+function createPlaylist(array) {
+    for (let i = array.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+    }
+    return array;
+}
+
+const playlist = createPlaylist([...Array(songs.length).keys()]);
 
 let playingNow;
 
 window.addEventListener('DOMContentLoaded', () => {
     playingNow = playlist.pop()
     loadSong(playingNow);
+    displayPlaylist();
 })
+
+function displayPlaylist() {
+    const playlistElement = document.getElementById('playlist');
+    playlistElement.innerHTML = '';
+    songs.forEach((song, index) => {
+        const li = document.createElement('li');
+        li.textContent = `${song.song_name} - ${song.artist_name}`;
+        li.setAttribute('data-index', index);
+        playlistElement.appendChild(li);
+    });
+
+    playlistElement.addEventListener('click', (e) => {
+        if (e.target && e.target.matches('li')) {
+            const songIndex = parseInt(e.target.getAttribute('data-index'));
+            playingNow = songIndex;
+            loadSong(songIndex);
+            media.play();
+            play_btn.classList.remove("play");
+            play_btn.classList.add("pause");
+            play_btn.innerText = "Pause";
+        }
+    });
+}
 
 function loadSong(i){
     const title = document.getElementById("title");
@@ -84,6 +116,10 @@ progress_bar.oninput = function() {
 }
 
 play_btn.addEventListener("click", playPause);
+
+volume_slider.addEventListener('input', (e) => {
+    media.volume = e.target.value;
+});
 
 function playPause(){
     if(play_btn.classList.contains("pause")){
